@@ -1,51 +1,27 @@
-2026-10-28 17:25:37,063 [INFO] === STEP 1-2: Loading Frozen Leak-Free Splits (data/metadata) ===
-2026-10-28 17:25:37,454 [INFO] Loaded frozen splits from data\metadata: Train=393, Val=84, Test=85
-2026-10-28 17:25:37,455 [INFO] === STEP 3: Extracting Frozen Embeddings (vit_b_16) ===
-2026-10-28 17:25:37,456 [INFO] Loading cached embeddings from: data\cache\embeddings_train_vit_b_16.npz
-2026-10-28 17:25:37,476 [WARNING] Cache size or IDs mismatch with current dataframe. Recomputing embeddings...
-2026-10-28 17:25:37,593 [INFO] Extracting features using device: cuda on 393 images...
-2026-10-28 17:25:37,593 [INFO] Initializing frozen vision backbone: vit_b_16 (pretrained=True)
-2026-10-28 17:25:39,615 [INFO] Frozen backbone initialized. Feature dimension: 768
-2026-10-28 17:25:43,198 [INFO] Processed batch 5/25
-2026-10-28 17:25:50,051 [INFO] Processed batch 10/25
-2026-10-28 17:26:00,163 [INFO] Processed batch 15/25
-2026-10-28 17:26:24,703 [INFO] Processed batch 20/25
-2026-10-28 17:26:35,757 [INFO] Processed batch 25/25
-2026-10-28 17:26:35,758 [INFO] Saving extracted embeddings to cache: data\cache\embeddings_train_vit_b_16.npz
-2026-10-28 17:26:35,872 [INFO] Loading cached embeddings from: data\cache\embeddings_val_vit_b_16.npz
-2026-10-28 17:26:35,880 [WARNING] Cache size or IDs mismatch with current dataframe. Recomputing embeddings...
-2026-10-28 17:26:35,880 [INFO] Extracting features using device: cuda on 84 images...
-2026-10-28 17:26:35,880 [INFO] Initializing frozen vision backbone: vit_b_16 (pretrained=True)
-2026-10-28 17:26:37,884 [INFO] Frozen backbone initialized. Feature dimension: 768
-2026-10-28 17:26:52,246 [INFO] Processed batch 5/6
-2026-10-28 17:26:52,672 [INFO] Processed batch 6/6
-2026-10-28 17:26:52,673 [INFO] Saving extracted embeddings to cache: data\cache\embeddings_val_vit_b_16.npz
-2026-10-28 17:26:52,708 [INFO] Loading cached embeddings from: data\cache\embeddings_test_vit_b_16.npz
-2026-10-28 17:26:52,713 [WARNING] Cache size or IDs mismatch with current dataframe. Recomputing embeddings...
-2026-10-28 17:26:52,714 [INFO] Extracting features using device: cuda on 85 images...
-2026-10-28 17:26:52,714 [INFO] Initializing frozen vision backbone: vit_b_16 (pretrained=True)
-2026-10-28 17:26:54,311 [INFO] Frozen backbone initialized. Feature dimension: 768
-2026-10-28 17:27:09,472 [INFO] Processed batch 5/6
-2026-10-28 17:27:10,637 [INFO] Processed batch 6/6
-2026-10-28 17:27:10,638 [INFO] Saving extracted embeddings to cache: data\cache\embeddings_test_vit_b_16.npz
-2026-10-28 17:27:10,663 [INFO] === STEP 4: Training Baseline Multi-Head Classifiers ===
-2026-10-28 17:27:10,663 [INFO] Fitting Baseline Multi-Head Classifier on 393 samples with feature dim 768
-2026-10-28 17:27:10,685 [INFO] Training head for 'raga' (4 classes)...
-2026-10-28 17:27:18,802 [INFO] Head 'raga' trained successfully. Train Accuracy: 1.0000
-2026-10-28 17:27:18,804 [INFO] Training head for 'school' (2 classes)...
-2026-10-28 17:27:25,809 [INFO] Head 'school' trained successfully. Train Accuracy: 1.0000
-2026-10-28 17:27:25,824 [INFO] Training head for 'period' (6 classes)...
-2026-10-28 17:27:33,299 [INFO] Head 'period' trained successfully. Train Accuracy: 1.0000
-2026-10-28 17:27:33,301 [INFO] Training head for 'artist' (3 classes)...
-2026-10-28 17:27:39,902 [INFO] Head 'artist' trained successfully. Train Accuracy: 1.0000
-2026-10-28 17:27:39,909 [INFO] Baseline classifier saved to models\baseline_classifiers.joblib
-2026-10-28 17:27:39,909 [INFO] === STEP 5: Evaluating Baseline on Test Split ===
-2026-10-28 17:27:41,490 [INFO] Saved confusion matrix plot to reports\confusion_matrix_raga.png
-2026-10-28 17:27:42,183 [INFO] Saved confusion matrix plot to reports\confusion_matrix_school.png
-2026-10-28 17:27:42,867 [INFO] Saved confusion matrix plot to reports\confusion_matrix_period.png
-2026-10-28 17:27:43,406 [INFO] Saved confusion matrix plot to reports\confusion_matrix_artist.png
-2026-10-28 17:27:43,410 [INFO] Saved benchmark metrics to reports\baseline_benchmark.json
-2026-10-28 17:27:43,414 [INFO] Saved benchmark markdown report to reports\baseline_benchmark.md
-2026-10-28 17:27:43,414 [INFO] === BASELINE EVALUATION COMPLETE ===
-2026-10-28 17:27:43,415 [INFO] Reports and confusion matrices saved to: C:\Users\anush\Documents\Academic\Sem 7\BTP\reports
-2026-10-28 17:27:43,415 [INFO] Baseline benchmark report: C:\Users\anush\Documents\Academic\Sem 7\BTP\reports\baseline_benchmark.md
+2026-11-21 06:43:11,896 [INFO] === STEP 1-2: Loading Frozen Leak-Free Splits (data/metadata) ===
+2026-11-21 06:43:12,233 [INFO] Loaded frozen splits from data\metadata: Train=393, Val=84, Test=85
+2026-11-21 06:43:12,233 [INFO] === STEP 3: Extracting Frozen Embeddings (vit_b_16) ===
+2026-11-21 06:43:12,234 [INFO] Loading cached embeddings from: data\cache\embeddings_train_vit_b_16.npz
+2026-11-21 06:43:12,251 [INFO] Loaded 393 cached embeddings of shape (393, 768).
+2026-11-21 06:43:12,251 [INFO] Loading cached embeddings from: data\cache\embeddings_val_vit_b_16.npz
+2026-11-21 06:43:12,258 [INFO] Loaded 84 cached embeddings of shape (84, 768).
+2026-11-21 06:43:12,258 [INFO] Loading cached embeddings from: data\cache\embeddings_test_vit_b_16.npz
+2026-11-21 06:43:12,263 [INFO] Loaded 85 cached embeddings of shape (85, 768).
+2026-11-21 06:43:12,263 [INFO] === STEP 4: Training Baseline Multi-Head Classifiers ===
+2026-11-21 06:43:12,263 [INFO] Fitting Baseline Multi-Head Classifier on 393 samples with feature dim 768
+2026-11-21 06:43:12,273 [INFO] Training head for 'raga' (4 classes)...
+2026-11-21 06:43:20,798 [INFO] Head 'raga' trained successfully. Train Accuracy: 1.0000
+2026-11-21 06:43:20,800 [INFO] Training head for 'school' (2 classes)...
+2026-11-21 06:43:24,927 [INFO] Head 'school' trained successfully. Train Accuracy: 1.0000
+2026-11-21 06:43:24,932 [INFO] Training head for 'period' (6 classes)...
+2026-11-21 06:43:29,539 [INFO] Head 'period' trained successfully. Train Accuracy: 1.0000
+2026-11-21 06:43:29,547 [INFO] Baseline classifier saved to models\baseline_classifiers.joblib
+2026-11-21 06:43:29,547 [INFO] === STEP 5: Evaluating Baseline on Test Split ===
+2026-11-21 06:43:30,925 [INFO] Saved confusion matrix plot to reports\confusion_matrix_raga.png
+2026-11-21 06:43:31,436 [INFO] Saved confusion matrix plot to reports\confusion_matrix_school.png
+2026-11-21 06:43:32,137 [INFO] Saved confusion matrix plot to reports\confusion_matrix_period.png
+2026-11-21 06:43:32,143 [INFO] Saved benchmark metrics to reports\baseline_benchmark.json
+2026-11-21 06:43:32,163 [INFO] Saved benchmark markdown report to reports\baseline_benchmark.md
+2026-11-21 06:43:32,163 [INFO] === BASELINE EVALUATION COMPLETE ===
+2026-11-21 06:43:32,170 [INFO] Reports and confusion matrices saved to: C:\Users\anush\Documents\Academic\Sem 7\BTP\reports
+2026-11-21 06:43:32,171 [INFO] Baseline benchmark report: C:\Users\anush\Documents\Academic\Sem 7\BTP\reports\baseline_benchmark.md

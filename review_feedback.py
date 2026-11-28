@@ -93,7 +93,7 @@ def cmd_retrain(args, store):
     n = len(store.latest_corrections())
     print(f"Retraining on frozen splits with {n} active expert correction(s)...")
     for script, extra in [("run_baseline.py", []), ("run_multihead_training.py", ["--epochs", "100"]),
-                          ("run_calibration.py", []), ("run_evaluation.py", [])]:
+                          ("run_calibration.py", []), ("run_grouped_cv.py", []), ("run_evaluation.py", [])]:
         print(f"\n>>> {script}")
         subprocess.run([sys.executable, script, *extra], check=True)
     print("\nDone. See reports/final_evaluation_report.md")

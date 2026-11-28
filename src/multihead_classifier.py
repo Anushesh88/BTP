@@ -23,7 +23,7 @@ from torchvision import transforms
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-DEFAULT_TARGETS = ["raga", "school", "period", "artist"]
+DEFAULT_TARGETS = ["raga", "school", "period"]  # artist removed: too few attributed paintings
 
 # Label index for missing targets (e.g. 'Unknown' period); ignored by the loss
 IGNORE_INDEX = -100

@@ -29,6 +29,7 @@ STRICT CONSTRAINTS & REASONING RULES:
 4. UNCERTAINTY MANDATE: When visual evidence is thin, damaged, ambiguous, or contradictory, you MUST explicitly output "uncertain" for that field, set confidence <= 0.50, and state what vital iconographic emblem is missing. NEVER guess.
 5. CLASSIFIER PROBABILITIES VISIBILITY: The statistical vision classifiers have predicted top-3 candidate classes with probabilities. You must examine these candidates against the visual evidence and explain why you agree with or refute their ranking.
 6. CONFLICT DETECTION & CROSS-CHECK: If your visual judgment disagrees with the classifier's top prediction, or if your confidence is below 0.70, you MUST set "route_to_expert_review": true and articulate the precise rationale for human expert review.
+7. SCOPE: This is style classification only (raga, school, period). Do NOT attribute the painting to an individual artist and do NOT judge authenticity, forgery, copies or condition; nothing in this analysis can measure those.
 
 JSON OUTPUT SCHEMA:
 {
@@ -47,12 +48,6 @@ JSON OUTPUT SCHEMA:
     "confidence": 0.0 to 1.0,
     "evidence": ["Historical markers, spatial perspective, or pigment style"]
   },
-  "predicted_artist": {
-    "value": "Artist name (e.g. 'Basawan', 'Sahibdin', 'Manohar') or 'uncertain'",
-    "confidence": 0.0 to 1.0,
-    "evidence": ["Stylistic signature or inscribed attribution"]
-  },
-  "authenticity_score": 0 to 100,
   "region_evidence": [
     {
       "region": "Specific crop or coordinate description (e.g. 'crop_1 (nayika)', 'upper_sky')",
@@ -75,8 +70,10 @@ EVIDENCE_KEYS = {
     "raga": "iconographic_evidence",
     "school": "stylistic_evidence",
     "period": "evidence",
-    "artist": "evidence",
 }
+# Targets the VLM answers. No artist (5 attributed paintings in the dataset) and no authenticity
+# score (nothing in the pipeline measures forgery or copies).
+VLM_TARGETS = ("raga", "school", "period")
 
 
 def build_response_schema(label_options: Dict[str, List[str]]) -> Dict:
@@ -84,7 +81,7 @@ def build_response_schema(label_options: Dict[str, List[str]]) -> Dict:
     short_str = {"type": "string", "maxLength": 200}
     str_list = {"type": "array", "items": short_str, "maxItems": 3}
     props = {}
-    for t in ("raga", "school", "period", "artist"):
+    for t in VLM_TARGETS:
         value = {"type": "string"}
         if label_options.get(t):
             value["enum"] = list(label_options[t]) + ["uncertain"]
@@ -93,7 +90,6 @@ def build_response_schema(label_options: Dict[str, List[str]]) -> Dict:
             "properties": {"value": value, "confidence": {"type": "number"}, EVIDENCE_KEYS[t]: str_list},
             "required": ["value", "confidence", EVIDENCE_KEYS[t]],
         }
-    props["authenticity_score"] = {"type": "integer"}
     props["region_evidence"] = {
         "type": "array",
         "maxItems": 3,
@@ -217,7 +213,7 @@ Collection Series Hint: {image_metadata.get('collection_id', 'Unknown Collection
 
 ---
 Perform a thorough iconographic and stylistic analysis following the System Instructions.
-Identify the Raga, School, Period, and Artist attribution, cite visible region evidence, deliberate on the classifier probabilities, check for conflicts, and output strictly the required JSON object.
+Identify the Raga, School and Period, cite visible region evidence, deliberate on the classifier probabilities, check for conflicts, and output strictly the required JSON object.
 """
         return prompt
 
@@ -310,8 +306,6 @@ Identify the Raga, School, Period, and Artist attribution, cite visible region e
                 "predicted_raga": {"value": "uncertain", "confidence": 0.3, "iconographic_evidence": ["Malformed VLM output"]},
                 "predicted_school": {"value": "uncertain", "confidence": 0.3, "stylistic_evidence": []},
                 "predicted_period": {"value": "uncertain", "confidence": 0.3, "evidence": []},
-                "predicted_artist": {"value": "uncertain", "confidence": 0.3, "evidence": []},
-                "authenticity_score": 50,
                 "region_evidence": [],
                 "cross_check": {
                     "agrees_with_classifiers": False,

@@ -165,8 +165,6 @@ class MockQwenVLMClient:
         school_conf = 0.85 if school != "uncertain" else 0.45
         period = "17th Century" if "17th" in prompt_lower else "uncertain"
         period_conf = 0.80 if period != "uncertain" else 0.40
-        artist = "Basawan" if "basawan" in prompt_lower else "uncertain"
-        artist_conf = 0.75 if artist != "uncertain" else 0.35
 
         response_dict = {
             "predicted_raga": {
@@ -184,12 +182,6 @@ class MockQwenVLMClient:
                 "confidence": period_conf,
                 "evidence": ["Atmospheric depth and European-influenced perspective"] if period != "uncertain" else ["No clear epoch signatures"],
             },
-            "predicted_artist": {
-                "value": artist,
-                "confidence": artist_conf,
-                "evidence": ["Dynamic diagonal compositional flow typical of Basawan"] if artist != "uncertain" else ["Workshop hand, no definitive master signature"],
-            },
-            "authenticity_score": 88 if raga_conf > 0.7 else 65,
             "region_evidence": [
                 {
                     "region": "central_figure",

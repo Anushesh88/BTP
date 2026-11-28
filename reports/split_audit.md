@@ -64,6 +64,13 @@ noisy. So the model was chosen by cross-validation, holding out whole albums in 
 
 Fused features help a little over the baseline; the architecture on top matters less.
 
+**Update (reproducible rerun, `run_grouped_cv.py`):** the table above came from an ad-hoc script that was not
+saved. The saved rerun (folds stratified by school × Ragamala, early stopping on an inner album split, pooled
+out-of-fold scores with 95% album-level bootstrap intervals; artist head removed, school = Mughal vs Rajasthani)
+gives raga 0.365 vs 0.340, school 0.743 vs 0.776, period 0.238 vs 0.229 (final vs baseline). Every difference is inside its interval: **the fused multi-head
+model and the ViT baseline cannot be told apart**, and both beat the majority-class floor on all three heads.
+See `grouped_cv_report.md`.
+
 ## Why predictions look wrong despite high accuracy
 
 - **Accuracy is mostly the majority class.** About 90% of test paintings are Mughal and non-Ragamala,

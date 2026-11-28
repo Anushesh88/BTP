@@ -1,0 +1,349 @@
+{
+  "n_paintings": 477,
+  "n_albums": 138,
+  "folds": 5,
+  "per_fold": [
+    {
+      "Fold": 1,
+      "Held-out paintings": 166,
+      "Held-out albums": 7,
+      "Rajasthani": 6,
+      "Ragamala": 6,
+      "raga/majority": 0.32719836400818,
+      "raga/baseline": 0.4380882532697714,
+      "raga/final": 0.3939449653735368,
+      "school/majority": 0.49079754601226994,
+      "school/baseline": 0.6467011249619945,
+      "school/final": 0.5859016657278506,
+      "period/majority": 0.0,
+      "period/baseline": 0.24193548387096775,
+      "period/final": 0.31921824104234525
+    },
+    {
+      "Fold": 2,
+      "Held-out paintings": 68,
+      "Held-out albums": 40,
+      "Rajasthani": 14,
+      "Ragamala": 15,
+      "raga/majority": 0.29201101928374656,
+      "raga/baseline": 0.4120478186616985,
+      "raga/final": 0.5876543209876544,
+      "school/majority": 0.4426229508196721,
+      "school/baseline": 0.9048951048951048,
+      "school/final": 0.9306829765545361,
+      "period/majority": 0.11000000000000001,
+      "period/baseline": 0.2888888888888889,
+      "period/final": 0.30502645502645503
+    },
+    {
+      "Fold": 3,
+      "Held-out paintings": 61,
+      "Held-out albums": 43,
+      "Rajasthani": 6,
+      "Ragamala": 7,
+      "raga/majority": 0.46956521739130436,
+      "raga/baseline": 0.5257936507936508,
+      "raga/final": 0.6836397925506836,
+      "school/majority": 0.47368421052631576,
+      "school/baseline": 0.7574123989218329,
+      "school/final": 0.7041685342895563,
+      "period/majority": 0.10980392156862746,
+      "period/baseline": 0.23494252873563218,
+      "period/final": 0.24941724941724944
+    },
+    {
+      "Fold": 4,
+      "Held-out paintings": 60,
+      "Held-out albums": 42,
+      "Rajasthani": 6,
+      "Ragamala": 7,
+      "raga/majority": 0.31268436578171094,
+      "raga/baseline": 0.32675814751286447,
+      "raga/final": 0.38892326732673266,
+      "school/majority": 0.47368421052631576,
+      "school/baseline": 0.8148148148148148,
+      "school/final": 0.738562091503268,
+      "period/majority": 0.08695652173913043,
+      "period/baseline": 0.2111111111111111,
+      "period/final": 0.20757020757020758
+    },
+    {
+      "Fold": 5,
+      "Held-out paintings": 122,
+      "Held-out albums": 6,
+      "Rajasthani": 6,
+      "Ragamala": 6,
+      "raga/majority": 0.32492997198879553,
+      "raga/baseline": 0.4401891252955083,
+      "raga/final": 0.5526819923371648,
+      "school/majority": 0.48739495798319327,
+      "school/baseline": 0.826950354609929,
+      "school/final": 0.9123563218390804,
+      "period/majority": 0.0,
+      "period/baseline": 0.023809523809523808,
+      "period/final": 0.008333333333333333
+    }
+  ],
+  "fold_mean_std": {
+    "raga": {
+      "majority": {
+        "mean": 0.34527778769074746,
+        "std": 0.07086597228989874
+      },
+      "baseline": {
+        "mean": 0.42857539910669873,
+        "std": 0.0712682873529177
+      },
+      "final": {
+        "mean": 0.5213688677151544,
+        "std": 0.12795000399211395
+      }
+    },
+    "school": {
+      "majority": {
+        "mean": 0.4736367751735534,
+        "std": 0.019010795954412303
+      },
+      "baseline": {
+        "mean": 0.7901547596407352,
+        "std": 0.09588846182858221
+      },
+      "final": {
+        "mean": 0.7743343179828583,
+        "std": 0.1459492466665288
+      }
+    },
+    "period": {
+      "majority": {
+        "mean": 0.06135208866155158,
+        "std": 0.05678455764805852
+      },
+      "baseline": {
+        "mean": 0.20013750728322477,
+        "std": 0.10252712548262463
+      },
+      "final": {
+        "mean": 0.2179130972779181,
+        "std": 0.12537407395066544
+      }
+    }
+  },
+  "pooled_oof": {
+    "raga": {
+      "majority": {
+        "macro_f1": {
+          "point": 0.23877327491785322,
+          "ci_low": 0.2171055517165757,
+          "ci_high": 0.3272239370611574
+        },
+        "balanced_accuracy": {
+          "point": 0.25,
+          "ci_low": 0.25,
+          "ci_high": 0.3333333333333333
+        },
+        "accuracy": {
+          "point": 0.9140461215932913,
+          "ci_low": 0.7449920212765957,
+          "ci_high": 0.968761322463768
+        }
+      },
+      "baseline": {
+        "macro_f1": {
+          "point": 0.33966489471056416,
+          "ci_low": 0.2973907776061985,
+          "ci_high": 0.5161008611076597
+        },
+        "balanced_accuracy": {
+          "point": 0.3568772588268001,
+          "ci_low": 0.3183419965659971,
+          "ci_high": 0.5514584190526901
+        },
+        "accuracy": {
+          "point": 0.8951781970649895,
+          "ci_low": 0.799126150187149,
+          "ci_high": 0.9534892437502179
+        },
+        "macro_f1_minus_majority": {
+          "point": 0.10089161979271094,
+          "ci_low": 0.04828957630144272,
+          "ci_high": 0.20636409422378268,
+          "p_better": 0.994
+        }
+      },
+      "final": {
+        "macro_f1": {
+          "point": 0.36467747651958177,
+          "ci_low": 0.3032063205086024,
+          "ci_high": 0.5649287852991097
+        },
+        "balanced_accuracy": {
+          "point": 0.43746524881845983,
+          "ci_low": 0.40454632679546515,
+          "ci_high": 0.6178580277964081
+        },
+        "accuracy": {
+          "point": 0.8825995807127882,
+          "ci_low": 0.8259634721216118,
+          "ci_high": 0.9460431654676259
+        },
+        "macro_f1_minus_majority": {
+          "point": 0.12590420160172855,
+          "ci_low": 0.05278157637209525,
+          "ci_high": 0.26306046494175106,
+          "p_better": 0.995
+        },
+        "macro_f1_minus_baseline": {
+          "point": 0.02501258180901761,
+          "ci_low": -0.031963581681782455,
+          "ci_high": 0.09474507663072049,
+          "p_better": 0.7815
+        }
+      },
+      "n": 477
+    },
+    "school": {
+      "majority": {
+        "macro_f1": {
+          "point": 0.47921225382932164,
+          "ci_low": 0.432430800365583,
+          "ci_high": 0.4932543859649123
+        },
+        "balanced_accuracy": {
+          "point": 0.5,
+          "ci_low": 0.5,
+          "ci_high": 0.5
+        },
+        "accuracy": {
+          "point": 0.9201680672268907,
+          "ci_low": 0.7618996960486322,
+          "ci_high": 0.9733767257691499
+        }
+      },
+      "baseline": {
+        "macro_f1": {
+          "point": 0.7757278182810097,
+          "ci_low": 0.6196690723813136,
+          "ci_high": 0.9108512058527962
+        },
+        "balanced_accuracy": {
+          "point": 0.8364575823119442,
+          "ci_low": 0.7537809761682169,
+          "ci_high": 0.909773831896763
+        },
+        "accuracy": {
+          "point": 0.9201680672268907,
+          "ci_low": 0.8780487804878049,
+          "ci_high": 0.9750015586034912
+        },
+        "macro_f1_minus_majority": {
+          "point": 0.29651556445168803,
+          "ci_low": 0.1277454950682854,
+          "ci_high": 0.455676993525094,
+          "p_better": 1.0
+        }
+      },
+      "final": {
+        "macro_f1": {
+          "point": 0.7432502672433239,
+          "ci_low": 0.5922743735033807,
+          "ci_high": 0.8947940666314614
+        },
+        "balanced_accuracy": {
+          "point": 0.8891492429704397,
+          "ci_low": 0.8315728488692383,
+          "ci_high": 0.9547909041149721
+        },
+        "accuracy": {
+          "point": 0.884453781512605,
+          "ci_low": 0.8260869565217391,
+          "ci_high": 0.9580978410656867
+        },
+        "macro_f1_minus_majority": {
+          "point": 0.26403801341400224,
+          "ci_low": 0.09848505689164726,
+          "ci_high": 0.44369320160684494,
+          "p_better": 1.0
+        },
+        "macro_f1_minus_baseline": {
+          "point": -0.03247755103768579,
+          "ci_low": -0.0821734281662277,
+          "ci_high": 0.024638931901299427,
+          "p_better": 0.113
+        }
+      },
+      "n": 476
+    },
+    "period": {
+      "majority": {
+        "macro_f1": {
+          "point": 0.02979066022544283,
+          "ci_low": 0.013146293728876787,
+          "ci_high": 0.11724685276409409
+        },
+        "balanced_accuracy": {
+          "point": 0.031302876480541454,
+          "ci_low": 0.00980392156862745,
+          "ci_high": 0.2
+        },
+        "accuracy": {
+          "point": 0.09814323607427056,
+          "ci_low": 0.041058169530389654,
+          "ci_high": 0.43829370263914247
+        }
+      },
+      "baseline": {
+        "macro_f1": {
+          "point": 0.2287034023936074,
+          "ci_low": 0.11549179771881386,
+          "ci_high": 0.29798451548451543
+        },
+        "balanced_accuracy": {
+          "point": 0.274009408527175,
+          "ci_low": 0.232413218519727,
+          "ci_high": 0.36516316925810216
+        },
+        "accuracy": {
+          "point": 0.5278514588859416,
+          "ci_low": 0.11655728349265229,
+          "ci_high": 0.8588855551253926
+        },
+        "macro_f1_minus_majority": {
+          "point": 0.19891274216816457,
+          "ci_low": 0.0800017157591553,
+          "ci_high": 0.2591645325378082,
+          "p_better": 1.0
+        }
+      },
+      "final": {
+        "macro_f1": {
+          "point": 0.23843164030482647,
+          "ci_low": 0.1436535759871586,
+          "ci_high": 0.34504976424949363
+        },
+        "balanced_accuracy": {
+          "point": 0.31588944050872986,
+          "ci_low": 0.24882853835978835,
+          "ci_high": 0.4315190685229315
+        },
+        "accuracy": {
+          "point": 0.5225464190981433,
+          "ci_low": 0.11418001590547602,
+          "ci_high": 0.8452122445142748
+        },
+        "macro_f1_minus_majority": {
+          "point": 0.20864098007938364,
+          "ci_low": 0.10714838884539359,
+          "ci_high": 0.2989709181842001,
+          "p_better": 1.0
+        },
+        "macro_f1_minus_baseline": {
+          "point": 0.009728237911219073,
+          "ci_low": -0.01756244440704148,
+          "ci_high": 0.07107917323580676,
+          "p_better": 0.8405
+        }
+      },
+      "n": 377
+    }
+  }
+}

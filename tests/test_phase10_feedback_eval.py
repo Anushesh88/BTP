@@ -97,6 +97,12 @@ def test_vlm_schema_and_label_options():
     schema = build_response_schema(options)
     assert schema["properties"]["predicted_raga"]["properties"]["value"]["enum"][-1] == "uncertain"
     assert "predicted_period" in schema["required"]
+    # No artist attribution and no authenticity judgement, even if an artist label list is passed in
+    assert "predicted_artist" not in schema["properties"] and "authenticity_score" not in schema["properties"]
+    from src.vlm_judge import SYSTEM_PROMPT
+    assert "predicted_artist" not in SYSTEM_PROMPT and "authenticity_score" not in SYSTEM_PROMPT
+    mock = json.loads(MockQwenVLMClient().generate("a todi raga painting", ""))
+    assert "predicted_artist" not in mock and "authenticity_score" not in mock
     json.dumps(schema)  # must be serializable for the Ollama payload
 
     judge = VLMJudge(client=MockQwenVLMClient(), label_options=options)
@@ -123,7 +129,46 @@ def test_ood_gate_rejects_photo_and_accepts_painting():
     painting = pd.read_json("data/metadata/test_split.jsonl", lines=True).file_path.iloc[0]
     res = gate.check(painting)
     assert res.is_miniature, f"Held-out painting should pass the gate: {res}"
+    assert 0.0 <= cat.p_miniature < 0.5 <= res.p_miniature <= 1.0
     print("  [PASS] test_ood_gate_rejects_photo_and_accepts_painting")
+
+
+def test_shipped_model_has_no_artist_head_and_binary_school():
+    ckpt = Path("models/multihead_fused_classifier.pt")
+    if not ckpt.exists():
+        print("  [SKIP] test_shipped_model_has_no_artist_head_and_binary_school (no checkpoint)")
+        return
+    trainer = MultiHeadTrainer.load_checkpoint(ckpt)
+    assert "artist" not in trainer.label_encoders and "artist" not in trainer.model.heads
+    assert sorted(trainer.label_encoders["school"].classes_) == ["Mughal", "Rajasthani"]
+    df = normalize_targets(pd.DataFrame({"raga": ["None"] * 3, "period": ["Unknown"] * 3,
+                                         "school": ["Mughal", "Pahari", "Provincial Mughal"], "artist": ["Unknown"] * 3}))
+    assert df["school"].iloc[0] == "Mughal" and pd.isna(df["school"].iloc[1]) and df["school"].iloc[2] == "Mughal"
+    print("  [PASS] test_shipped_model_has_no_artist_head_and_binary_school")
+
+
+def test_bootstrap_intervals_and_verdicts():
+    from src.stats import bootstrap_metrics, verdict
+
+    rng = np.random.default_rng(0)
+    y = np.array(["Mughal"] * 90 + ["Rajasthani"] * 10, dtype=object)
+    groups = np.repeat(np.arange(50), 2)
+    majority = np.full(100, "Mughal", dtype=object)
+    noisy = y.copy()
+    noisy[rng.choice(100, 15, replace=False)] = "Rajasthani"
+    out = bootstrap_metrics(y, {"majority": majority, "perfect": y, "noisy": noisy},
+                            groups=groups, n_boot=300, reference="majority")
+
+    perfect = out["perfect"]["macro_f1"]
+    assert perfect["point"] == perfect["ci_low"] == perfect["ci_high"] == 1.0
+    maj = out["majority"]["macro_f1"]
+    assert maj["ci_low"] <= maj["point"] <= maj["ci_high"]
+    # Accuracy alone favours the majority guess (90%); macro F1 does not
+    assert out["majority"]["accuracy"]["point"] == 0.9
+    assert verdict(out["perfect"]["macro_f1_minus_majority"]) == "better"
+    assert verdict({"ci_low": -0.1, "ci_high": 0.2}) == "not distinguishable"
+    assert verdict({"ci_low": -0.3, "ci_high": -0.01}) == "worse"
+    print("  [PASS] test_bootstrap_intervals_and_verdicts")
 
 
 if __name__ == "__main__":
@@ -135,6 +180,8 @@ if __name__ == "__main__":
         test_feedback_store_applies_latest_correction,
         test_vlm_schema_and_label_options,
         test_ood_gate_rejects_photo_and_accepts_painting,
+        test_bootstrap_intervals_and_verdicts,
+        test_shipped_model_has_no_artist_head_and_binary_school,
     ]
     passed = failed = 0
     for t in tests:

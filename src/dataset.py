@@ -351,6 +351,10 @@ SCHOOL_ALIASES = {
     "Provincial Mughal": "Mughal",
 }
 
+# The school head only decides Mughal vs Rajasthani; anything else ("None of them") is handled by
+# the miniature gate (src/ood.py). Other schools have 0-1 paintings, too few to learn.
+SCHOOL_CLASSES = ("Mughal", "Rajasthani")
+
 
 def normalize_targets(df: pd.DataFrame, raga_counts: Optional[Dict[str, int]] = None) -> pd.DataFrame:
     """
@@ -358,8 +362,8 @@ def normalize_targets(df: pd.DataFrame, raga_counts: Optional[Dict[str, int]] = 
 
     - raga:   "None" -> "Non-Ragamala"; ragas with < MIN_RAGA_SUPPORT paintings -> "Ragamala (Other)"
     - period: "Unknown" -> NaN (excluded from training and evaluation); aliases merged
-    - school: aliases merged
-    - artist: kept as-is (too few attributed paintings; reported as insufficient data)
+    - school: aliases merged; schools other than Mughal / Rajasthani (one Pahari painting) -> NaN
+    - artist: kept in the data only; no model head (too few attributed paintings)
 
     Missing labels are NaN and must be masked by consumers.
     """
@@ -378,6 +382,7 @@ def normalize_targets(df: pd.DataFrame, raga_counts: Optional[Dict[str, int]] = 
     df["raga"] = df["raga"].map(_raga)
     df["period"] = df["period"].replace(PERIOD_ALIASES).replace({"Unknown": np.nan})
     df["school"] = df["school"].replace(SCHOOL_ALIASES)
+    df["school"] = df["school"].where(df["school"].isin(SCHOOL_CLASSES))
     return df
 
 

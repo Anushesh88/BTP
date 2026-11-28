@@ -1,7 +1,7 @@
 """
 Phase 7 CLI Runner:
 Multi-Head Classifier Training & Evaluation on Dual-Branch Fused Features.
-Compares performance against Phase 3 baseline toward the 85-90% accuracy benchmark.
+Compares macro F1 against the majority-class floor and the Phase 3 baseline.
 """
 
 import argparse
@@ -93,7 +93,7 @@ def main():
     logger.info("=== STEP 3: Training Multi-Head Neural Classifier ===")
     trainer = MultiHeadTrainer(
         input_dim=fused_dim,
-        targets=["raga", "school", "period", "artist"],
+        targets=["raga", "school", "period"],
         hidden_dim=args.hidden_dim,
         dropout_p=args.dropout,
         lr=args.lr,
@@ -139,20 +139,21 @@ def main():
         logger.warning(f"No Phase 3 baseline found at {baseline_json}; run run_baseline.py first for a comparison.")
 
     comparison_rows = []
-    for t in trainer.targets:
+    for t in ("raga", "school", "period"):  # artist: too few labels to evaluate
         if t in eval_results:
-            curr_acc = eval_results[t]["accuracy"] * 100
-            curr_f1 = eval_results[t]["weighted_f1"]
-            base_acc = baseline_metrics.get(t, {}).get("accuracy", 0.0) * 100
-            base_f1 = baseline_metrics.get(t, {}).get("weighted_f1", 0.0)
-            delta_acc = curr_acc - base_acc
-
+            labelled = test_df[t].notna().values
+            y_true = test_df[t][labelled].astype(str).values
+            majority = train_df[t].dropna().astype(str).value_counts().idxmax()
+            maj_acc = accuracy_score(y_true, np.full(len(y_true), majority))
+            maj_f1 = f1_score(y_true, np.full(len(y_true), majority), average="macro", zero_division=0)
             comparison_rows.append({
                 "Target Head": t.capitalize(),
-                "Phase 3 Baseline Acc": f"{base_acc:.1f}%",
-                "Phase 7 Fused Acc": f"{curr_acc:.1f}%",
-                "Accuracy Delta": f"{'+' if delta_acc >= 0 else ''}{delta_acc:.1f}%",
-                "Phase 7 F1 (Weighted)": f"{curr_f1:.4f}",
+                "Majority Macro F1": f"{maj_f1:.3f}",
+                "Phase 3 Baseline Macro F1": f"{baseline_metrics.get(t, {}).get('macro_f1', float('nan')):.3f}",
+                "Phase 7 Fused Macro F1": f"{eval_results[t]['macro_f1']:.3f}",
+                "Majority Acc": f"{maj_acc * 100:.1f}%",
+                "Phase 3 Baseline Acc": f"{baseline_metrics.get(t, {}).get('accuracy', float('nan')) * 100:.1f}%",
+                "Phase 7 Fused Acc": f"{eval_results[t]['accuracy'] * 100:.1f}%",
             })
 
     # 6. Generate Markdown Report
@@ -169,16 +170,20 @@ def main():
         "",
         table_md,
         "",
-        "## Progress Toward Target Goal (85% - 90%)",
-        "- **Target Benchmark**: 85.00% – 90.00% across primary heads (*Raga*, *School*, *Period*).",
-        "- **Domain Significance**: Fusing handcrafted color/texture/composition with deep region embeddings enhances fine-grained discrimination over simple frozen linear embeddings.",
+        "## Reading these numbers",
+        "- *Majority* always predicts the most common training label. About 90% of test paintings are Mughal and "
+        "Non-Ragamala, so accuracy mostly measures the majority class; compare **macro F1 against the majority floor**.",
+        "- One 85-painting test split cannot rank the baseline and the fused model reliably. Confidence intervals and "
+        "grouped cross-validation are in [`final_evaluation_report.md`](final_evaluation_report.md) and "
+        "[`grouped_cv_report.md`](grouped_cv_report.md).",
+        "- There is no artist head (too few attributed paintings). The school head decides Mughal vs Rajasthani only; "
+        "\"none of them\" comes from the miniature gate in `predict.py`.",
         "- **Saved Model Checkpoint**: [`models/multihead_fused_classifier.pt`](../models/multihead_fused_classifier.pt)",
         "",
         "## Confusion Matrices (Fused Features)",
         "- Raga: [`multihead_confusion_matrix_raga.png`](multihead_confusion_matrix_raga.png)",
         "- School: [`multihead_confusion_matrix_school.png`](multihead_confusion_matrix_school.png)",
         "- Period: [`multihead_confusion_matrix_period.png`](multihead_confusion_matrix_period.png)",
-        "- Artist: [`multihead_confusion_matrix_artist.png`](multihead_confusion_matrix_artist.png)",
     ]
 
     with open(report_file, "w", encoding="utf-8") as rf:

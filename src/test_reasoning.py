@@ -92,7 +92,7 @@ def evaluate_reasoning_dataset(
     if total == 0:
         return {"total": 0}
 
-    targets = ["raga", "school", "period", "artist"]
+    targets = ["raga", "school", "period"]
     accuracy_counts = {t: 0 for t in targets}
     uncertain_counts = {t: 0 for t in targets}
     labelled_counts = {t: 0 for t in targets}

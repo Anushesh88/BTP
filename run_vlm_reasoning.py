@@ -32,7 +32,7 @@ from src.vlm_judge import VLMJudge
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("run_vlm_reasoning")
 
-TARGETS = ["raga", "school", "period", "artist"]
+TARGETS = ["raga", "school", "period"]
 
 
 def top3_from_probs(probs: np.ndarray, classes) -> list:

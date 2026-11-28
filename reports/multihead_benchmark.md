@@ -7,10 +7,9 @@
 
 | Target Head | Accuracy | Macro F1 | Weighted F1 | ECE | Num Classes | Support |
 | --- | --- | --- | --- | --- | --- | --- |
-| Raga | 85.88% | 0.3363 | 0.8687 | 0.0408 | 4 | 85 |
-| School | 88.24% | 0.7574 | 0.8987 | 0.0734 | 2 | 85 |
-| Period | 63.04% | 0.3848 | 0.6229 | 0.2042 | 6 | 46 |
-| Artist | 98.82% | 0.4970 | 0.9824 | 0.0800 | 3 | 85 |
+| Raga | 84.71% | 0.3297 | 0.8610 | 0.0567 | 4 | 85 |
+| School | 87.06% | 0.7421 | 0.8899 | 0.1120 | 2 | 85 |
+| Period | 56.52% | 0.3444 | 0.5957 | 0.1121 | 6 | 46 |
 
 ## Comparison with Target Goal (85% - 90%)
 
@@ -23,4 +22,3 @@
 - **Raga**: [`multihead_confusion_matrix_raga.png`](multihead_confusion_matrix_raga.png)
 - **School**: [`multihead_confusion_matrix_school.png`](multihead_confusion_matrix_school.png)
 - **Period**: [`multihead_confusion_matrix_period.png`](multihead_confusion_matrix_period.png)
-- **Artist**: [`multihead_confusion_matrix_artist.png`](multihead_confusion_matrix_artist.png)
