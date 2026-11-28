@@ -1,9 +1,9 @@
 {
   "raga": {
-    "accuracy": 0.8588235294117647,
-    "macro_f1": 0.33630136986301373,
-    "weighted_f1": 0.8686543110394843,
-    "expected_calibration_error": 0.04075642473557414,
+    "accuracy": 0.8470588235294118,
+    "macro_f1": 0.3297208538587849,
+    "weighted_f1": 0.8610296532406064,
+    "expected_calibration_error": 0.05674877131686488,
     "classes": [
       "Non-Ragamala",
       "Ragamala (Other)",
@@ -12,9 +12,9 @@
     ],
     "classification_report": {
       "Non-Ragamala": {
-        "precision": 0.9857142857142858,
-        "recall": 0.9078947368421053,
-        "f1-score": 0.9452054794520548,
+        "precision": 0.9855072463768116,
+        "recall": 0.8947368421052632,
+        "f1-score": 0.9379310344827586,
         "support": 76.0
       },
       "Ragamala (Other)": {
@@ -24,9 +24,9 @@
         "support": 2.0
       },
       "Ragamala (Unspecified)": {
-        "precision": 0.26666666666666666,
+        "precision": 0.25,
         "recall": 0.8,
-        "f1-score": 0.4,
+        "f1-score": 0.38095238095238093,
         "support": 5.0
       },
       "Shri Raga/Ragini": {
@@ -35,65 +35,65 @@
         "f1-score": 0.0,
         "support": 2.0
       },
-      "accuracy": 0.8588235294117647,
+      "accuracy": 0.8470588235294118,
       "macro avg": {
-        "precision": 0.3130952380952381,
-        "recall": 0.42697368421052634,
-        "f1-score": 0.33630136986301373,
+        "precision": 0.3088768115942029,
+        "recall": 0.4236842105263158,
+        "f1-score": 0.3297208538587849,
         "support": 85.0
       },
       "weighted avg": {
-        "precision": 0.8970308123249299,
-        "recall": 0.8588235294117647,
-        "f1-score": 0.8686543110394843,
+        "precision": 0.8958653026427963,
+        "recall": 0.8470588235294118,
+        "f1-score": 0.8610296532406064,
         "support": 85.0
       }
     },
     "confusion_matrix_plot": "reports\\multihead_confusion_matrix_raga.png"
   },
   "school": {
-    "accuracy": 0.8823529411764706,
-    "macro_f1": 0.7574200913242009,
-    "weighted_f1": 0.8987375772226699,
-    "expected_calibration_error": 0.07342649207395667,
+    "accuracy": 0.8705882352941177,
+    "macro_f1": 0.7420689655172414,
+    "weighted_f1": 0.889866125760649,
+    "expected_calibration_error": 0.11203518124187696,
     "classes": [
       "Mughal",
       "Rajasthani"
     ],
     "classification_report": {
       "Mughal": {
-        "precision": 0.9855072463768116,
-        "recall": 0.8831168831168831,
-        "f1-score": 0.9315068493150684,
+        "precision": 0.9852941176470589,
+        "recall": 0.8701298701298701,
+        "f1-score": 0.9241379310344827,
         "support": 77.0
       },
       "Rajasthani": {
-        "precision": 0.4375,
+        "precision": 0.4117647058823529,
         "recall": 0.875,
-        "f1-score": 0.5833333333333334,
+        "f1-score": 0.56,
         "support": 8.0
       },
-      "accuracy": 0.8823529411764706,
+      "accuracy": 0.8705882352941177,
       "macro avg": {
-        "precision": 0.7115036231884058,
-        "recall": 0.8790584415584415,
-        "f1-score": 0.7574200913242009,
+        "precision": 0.6985294117647058,
+        "recall": 0.872564935064935,
+        "f1-score": 0.7420689655172414,
         "support": 85.0
       },
       "weighted avg": {
-        "precision": 0.9339300937766412,
-        "recall": 0.8823529411764706,
-        "f1-score": 0.8987375772226699,
+        "precision": 0.9313148788927337,
+        "recall": 0.8705882352941177,
+        "f1-score": 0.889866125760649,
         "support": 85.0
       }
     },
     "confusion_matrix_plot": "reports\\multihead_confusion_matrix_school.png"
   },
   "period": {
-    "accuracy": 0.6304347826086957,
-    "macro_f1": 0.3847517730496454,
-    "weighted_f1": 0.6228543529653613,
-    "expected_calibration_error": 0.20423561982486557,
+    "accuracy": 0.5652173913043478,
+    "macro_f1": 0.3444444444444445,
+    "weighted_f1": 0.5956521739130435,
+    "expected_calibration_error": 0.11214549839496613,
     "classes": [
       "Akbar Period (c. 1556-1605)",
       "Aurangzeb Period (c. 1658-1707)",
@@ -104,15 +104,15 @@
     ],
     "classification_report": {
       "Akbar Period (c. 1556-1605)": {
-        "precision": 0.7916666666666666,
-        "recall": 0.8260869565217391,
-        "f1-score": 0.8085106382978723,
+        "precision": 0.8181818181818182,
+        "recall": 0.782608695652174,
+        "f1-score": 0.8,
         "support": 23.0
       },
       "Aurangzeb Period (c. 1658-1707)": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
+        "precision": 0.3333333333333333,
+        "recall": 0.5,
+        "f1-score": 0.4,
         "support": 4.0
       },
       "Classical Mughal (16th-17th Century)": {
@@ -122,76 +122,37 @@
         "support": 0.0
       },
       "Jahangir Period (c. 1605-1627)": {
-        "precision": 0.5,
+        "precision": 0.3333333333333333,
         "recall": 0.14285714285714285,
-        "f1-score": 0.2222222222222222,
+        "f1-score": 0.2,
         "support": 7.0
       },
       "Late Mughal / 18th Century": {
-        "precision": 0.7777777777777778,
-        "recall": 0.7777777777777778,
-        "f1-score": 0.7777777777777778,
+        "precision": 0.8333333333333334,
+        "recall": 0.5555555555555556,
+        "f1-score": 0.6666666666666666,
         "support": 9.0
       },
       "Shah Jahan Period (c. 1628-1658)": {
-        "precision": 0.4,
-        "recall": 0.6666666666666666,
-        "f1-score": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
         "support": 3.0
       },
-      "accuracy": 0.6304347826086957,
+      "accuracy": 0.5652173913043478,
       "macro avg": {
-        "precision": 0.41157407407407404,
-        "recall": 0.4022314239705544,
-        "f1-score": 0.3847517730496454,
+        "precision": 0.3863636363636364,
+        "recall": 0.3301702323441454,
+        "f1-score": 0.3444444444444445,
         "support": 46.0
       },
       "weighted avg": {
-        "precision": 0.6501811594202899,
-        "recall": 0.6304347826086957,
-        "f1-score": 0.6228543529653613,
+        "precision": 0.6518445322793148,
+        "recall": 0.5652173913043478,
+        "f1-score": 0.5956521739130435,
         "support": 46.0
       }
     },
     "confusion_matrix_plot": "reports\\multihead_confusion_matrix_period.png"
-  },
-  "artist": {
-    "accuracy": 0.9882352941176471,
-    "macro_f1": 0.4970414201183432,
-    "weighted_f1": 0.9823877479986076,
-    "expected_calibration_error": 0.07999138200984282,
-    "classes": [
-      "Bishandas",
-      "Unknown",
-      "Ustad Mansur"
-    ],
-    "classification_report": {
-      "Unknown": {
-        "precision": 0.9882352941176471,
-        "recall": 1.0,
-        "f1-score": 0.9940828402366864,
-        "support": 84.0
-      },
-      "Ustad Mansur": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 1.0
-      },
-      "accuracy": 0.9882352941176471,
-      "macro avg": {
-        "precision": 0.49411764705882355,
-        "recall": 0.5,
-        "f1-score": 0.4970414201183432,
-        "support": 85.0
-      },
-      "weighted avg": {
-        "precision": 0.9766089965397924,
-        "recall": 0.9882352941176471,
-        "f1-score": 0.9823877479986076,
-        "support": 85.0
-      }
-    },
-    "confusion_matrix_plot": "reports\\multihead_confusion_matrix_artist.png"
   }
 }

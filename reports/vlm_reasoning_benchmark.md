@@ -5,19 +5,18 @@
 
 ## Overall Benchmark Performance
 
-- **Paintings Evaluated in Held-Out Set**: 84
+- **Paintings Evaluated in Held-Out Set**: 85
 - **Mean Evidence Citation Correctness**: **0.00%** (Proportion of cited visual motifs verified against canonical Sanskrit Dhyana verses)
-- **Classifier vs VLM Agreement Rate**: **45.24%**
-- **Expert Review Routing Rate**: **98.81%** (Ambiguous/disputed cases safely flagged for human connoisseurs)
+- **Classifier vs VLM Agreement Rate**: **74.12%**
+- **Expert Review Routing Rate**: **70.59%** (Ambiguous/disputed cases safely flagged for human connoisseurs)
 
 ## Target Head Accuracy & Abstention / Uncertainty
 
 | Target Attribute | Answer Top-1 Accuracy | Abstention / 'Uncertain' Rate | Accuracy When Answered | Labelled Cases |
 | --- | --- | --- | --- | --- |
-| **Raga** | 3.57% | 45.24% | 6.52% | 84 |
-| **School** | 63.10% | 33.33% | 94.64% | 84 |
-| **Period** | 37.29% | 38.98% | 61.11% | 59 |
-| **Artist** | 64.29% | 33.33% | 96.43% | 84 |
+| **Raga** | 36.47% | 62.35% | 96.88% | 85 |
+| **School** | 75.29% | 0.00% | 75.29% | 85 |
+| **Period** | 28.26% | 0.00% | 28.26% | 46 |
 
 ## Human-in-the-Loop & Fine-Tuning Strategy
 

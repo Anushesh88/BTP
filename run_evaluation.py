@@ -1,9 +1,12 @@
 """
 Phase 10 CLI Runner: Final Evaluation, Error Analysis & Reporting.
 
-10.1 Quantitative assessment on the held-out test split: Top-1 accuracy, Macro F1,
-     per-class F1 for all 4 heads, against the majority-class floor, the Phase 3
-     baseline, and the 85-90% target.
+10.1 Quantitative assessment on the held-out test split: macro F1, balanced accuracy and
+     accuracy for the raga, school and period heads, each with a 95% album-level bootstrap
+     interval, compared (paired bootstrap) against the majority-class floor and the Phase 3
+     baseline. Grouped cross-validation (run_grouped_cv.py) is reported alongside, because the
+     85-painting test split is too small to rank models on its own.
+     There is no artist head: too few attributed paintings.
 10.2 Error analysis: most-confident misclassifications, a thumbnail sheet, and
      input-gradient attribution maps through the global ViT branch.
      Calibration check: does ~70% confidence mean ~70% precision?
@@ -29,14 +32,14 @@ from src.evaluate import format_markdown_table
 from src.feature_extractor import FrozenVisionBackbone, extract_embeddings_for_split
 from src.feature_fusion import DualBranchFusionPipeline
 from src.multihead_classifier import MultiHeadTrainer
+from src.stats import bootstrap_metrics, fmt_ci, verdict
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("run_evaluation")
 
-TARGETS = ["raga", "school", "period", "artist"]
+# Artist is excluded: 5 attributed training paintings, so the head only ever predicts "Unknown".
+TARGETS = ["raga", "school", "period"]
 TARGET_RANGE = (0.85, 0.90)
-# Heads whose labels are too sparse to train meaningfully on this dataset
-INSUFFICIENT_LABEL_HEADS = {"artist"}
 
 
 def head_metrics(y_true, y_pred):
@@ -82,6 +85,7 @@ def main():
     parser.add_argument("--reports_dir", type=str, default="reports")
     parser.add_argument("--motifs_manifest", type=str, default="data/processed/motifs/detected_motifs_manifest.jsonl")
     parser.add_argument("--num_error_examples", type=int, default=12)
+    parser.add_argument("--n_boot", type=int, default=2000, help="Bootstrap resamples for confidence intervals")
     args = parser.parse_args()
 
     reports = Path(args.reports_dir)
@@ -109,9 +113,10 @@ def main():
     probs = scaler.scale_probabilities(logits) if scaler else {t: torch.softmax(l, 1).cpu().numpy() for t, l in logits.items()}
 
     # ---------------- 10.1 Quantitative assessment ----------------
-    results, rows, per_class_rows = {}, [], []
+    results, rows, acc_rows, per_class_rows = {}, [], [], []
     calib_pool_conf, calib_pool_correct = [], []
     error_records = []
+    head_data = {}
 
     for t in TARGETS:
         mask = test_df[t].notna().values
@@ -122,27 +127,45 @@ def main():
         conf = p_t.max(1)
 
         majority = train_df[t].dropna().astype(str).value_counts().idxmax()
-        maj_m = head_metrics(y_true, np.full(len(y_true), majority))
-        base_m = head_metrics(y_true, np.asarray(base_pred[t])[mask]) if t in base_pred else None
+        maj_pred = np.full(len(y_true), majority, dtype=object)
+        b_pred = np.asarray(base_pred[t], dtype=object)[mask]
+        maj_m = head_metrics(y_true, maj_pred)
+        base_m = head_metrics(y_true, b_pred)
         final_m = head_metrics(y_true, y_pred)
         unseen = int((~np.isin(y_true, classes)).sum())
 
+        # 95% album-level bootstrap intervals; paired differences vs the floor and vs the baseline
+        grp = test_df["group_key"][mask].astype(str).values
+        boot = bootstrap_metrics(y_true, {"majority": maj_pred, "baseline": b_pred, "final": y_pred},
+                                 groups=grp, n_boot=args.n_boot, reference="majority")
+        boot["final"]["macro_f1_minus_baseline"] = bootstrap_metrics(
+            y_true, {"baseline": b_pred, "final": y_pred}, groups=grp, n_boot=args.n_boot,
+            reference="baseline")["final"]["macro_f1_minus_baseline"]
+
+        head_data[t] = {"ids": test_df["image_id"][mask].astype(str).values, "y": y_true, "final": y_pred,
+                        "majority": maj_pred, "majority_label": majority, "groups": grp}
         results[t] = {"final": final_m, "baseline": base_m, "majority_class": {"label": majority, **maj_m},
-                      "support": int(mask.sum()), "test_labels_unseen_in_training": unseen,
+                      "bootstrap_95ci": boot, "support": int(mask.sum()), "test_albums": int(len(set(grp))),
+                      "test_labels_unseen_in_training": unseen,
+                      "accuracy_below_majority_floor": bool(final_m["accuracy"] < maj_m["accuracy"]),
                       "per_class": classification_report(y_true, y_pred, output_dict=True, zero_division=0)}
 
-        meets = TARGET_RANGE[0] <= final_m["accuracy"]
-        note = "insufficient labels" if t in INSUFFICIENT_LABEL_HEADS else ("meets target" if meets else "below target")
         rows.append({
             "Head": t.capitalize(),
-            "Test N": int(mask.sum()),
-            "Majority-class Acc": f"{maj_m['accuracy']*100:.1f}%",
-            "Baseline Acc": f"{base_m['accuracy']*100:.1f}%" if base_m else "N/A",
-            "Final Acc": f"{final_m['accuracy']*100:.1f}%",
-            "Final Macro F1": f"{final_m['macro_f1']:.3f}",
-            "Baseline Macro F1": f"{base_m['macro_f1']:.3f}" if base_m else "N/A",
-            "Majority Macro F1": f"{maj_m['macro_f1']:.3f}",
-            "vs 85% target": note,
+            "Test N (albums)": f"{int(mask.sum())} ({len(set(grp))})",
+            "Majority macro F1": fmt_ci(boot["majority"]["macro_f1"]),
+            "Baseline macro F1": fmt_ci(boot["baseline"]["macro_f1"]),
+            "Final macro F1": fmt_ci(boot["final"]["macro_f1"]),
+            "Final balanced acc": fmt_ci(boot["final"]["balanced_accuracy"], pct=True),
+            "Final vs majority": verdict(boot["final"]["macro_f1_minus_majority"]),
+            "Final vs baseline": verdict(boot["final"]["macro_f1_minus_baseline"]),
+        })
+        acc_rows.append({
+            "Head": t.capitalize(),
+            "Majority acc": fmt_ci(boot["majority"]["accuracy"], pct=True),
+            "Baseline acc": fmt_ci(boot["baseline"]["accuracy"], pct=True),
+            "Final acc": fmt_ci(boot["final"]["accuracy"], pct=True),
+            "Final acc vs floor": "below floor" if final_m["accuracy"] < maj_m["accuracy"] else "above floor",
         })
 
         for cls, m in results[t]["per_class"].items():
@@ -151,9 +174,8 @@ def main():
                                        "Recall": f"{m['recall']:.2f}", "F1": f"{m['f1-score']:.2f}",
                                        "Support": int(m["support"])})
 
-        if t not in INSUFFICIENT_LABEL_HEADS:
-            calib_pool_conf.extend(conf.tolist())
-            calib_pool_correct.extend((y_pred == y_true).tolist())
+        calib_pool_conf.extend(conf.tolist())
+        calib_pool_correct.extend((y_pred == y_true).tolist())
 
         sub = test_df[mask].reset_index(drop=True)
         for i in np.where(y_pred != y_true)[0]:
@@ -189,7 +211,7 @@ def main():
     )
 
     # Thumbnail sheet + attribution maps for the most confident errors on trainable heads
-    top_err = errors[~errors["head"].isin(INSUFFICIENT_LABEL_HEADS)].head(args.num_error_examples) if not errors.empty else errors
+    top_err = errors.head(args.num_error_examples)
     if len(top_err):
         backbone = FrozenVisionBackbone("vit_b_16").to(trainer.device)
         n = len(top_err)
@@ -213,41 +235,95 @@ def main():
     # ---------------- Report ----------------
     summary = {"heads": results, "calibration_check": calib_check,
                "temperatures": scaler.temperatures if scaler else None,
-               "target_range": TARGET_RANGE}
+               "target_range_accuracy": TARGET_RANGE,
+               "primary_metric": "macro_f1 with 95% album-level bootstrap interval",
+               "removed_heads": {"artist": "insufficient attributed paintings; no model head"}}
     with open(reports / "final_evaluation.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, default=str)
 
     def pct(v):
         return f"{v*100:.1f}%" if v is not None else "N/A"
 
-    trainable = [t for t in ("school", "period", "raga")]
+    below_floor = [t.capitalize() for t in TARGETS if results[t]["accuracy_below_majority_floor"]]
     md = [
         "# Phase 10: Final Evaluation, Error Analysis & Feedback Loop",
         "",
-        f"> Held-out test split: {len(test_df)} paintings from manuscript groups never seen in training. "
-        "Final model = Phase 7 multi-head classifier on fused features with Phase 8 temperature scaling.",
+        f"> Held-out test split: {len(test_df)} paintings from album groups never seen in training. "
+        "Final model = Phase 7 multi-head classifier on fused features with Phase 8 temperature scaling. "
+        "Brackets are 95% bootstrap intervals, resampling whole albums.",
         "",
         "## 10.1 Quantitative Assessment",
         "",
+        "### Macro F1 against the majority-class floor (primary measure)",
+        "",
         format_markdown_table(pd.DataFrame(rows)),
         "",
-        "**Reading this table**: *Majority-class* always predicts the most common training label. "
-        "Accuracy alone is misleading on this dataset because labels are heavily imbalanced "
-        "(e.g. ~90% of test paintings are 'Mughal' and ~90% 'Non-Ragamala'), so Macro F1 against the majority floor is the honest measure.",
+        "*Majority* always predicts the most common training label. About 90% of test paintings are Mughal and "
+        "Non-Ragamala, so accuracy mostly measures the majority class; macro F1 weighs every class equally and is "
+        "the primary measure. \"Better\"/\"worse\" means the 95% interval of the paired macro-F1 difference excludes 0; "
+        "otherwise the two cannot be told apart on this test set.",
         "",
-        "### Target check (85% – 90%)",
+        "### Accuracy (for reference only)",
+        "",
+        format_markdown_table(pd.DataFrame(acc_rows)),
+        "",
+        "### Against the 85–90% target",
+        "",
+        "- **No head meets the target in a meaningful sense.** The target was stated as accuracy, and accuracy on this "
+        "dataset is dominated by the majority class.",
     ]
-    for t in trainable:
+    if below_floor:
+        md.append(f"- **{', '.join(below_floor)}: final accuracy is below the majority-class floor**, i.e. worse than "
+                  "always guessing the most common label. These heads must not be described as meeting the target.")
+    for t in TARGETS:
         r = results[t]
+        b = r["bootstrap_95ci"]["final"]
         md.append(
-            f"- **{t.capitalize()}**: final accuracy {pct(r['final']['accuracy'])} "
-            f"(majority floor {pct(r['majority_class']['accuracy'])}, baseline {pct(r['baseline']['accuracy']) if r['baseline'] else 'N/A'}); "
-            f"macro F1 {r['final']['macro_f1']:.3f} vs floor {r['majority_class']['macro_f1']:.3f}."
+            f"- **{t.capitalize()}**: macro F1 {fmt_ci(b['macro_f1'])}; vs floor {r['majority_class']['macro_f1']:.3f}: "
+            f"{verdict(b['macro_f1_minus_majority'])}; vs baseline {r['baseline']['macro_f1']:.3f}: "
+            f"{verdict(b['macro_f1_minus_baseline'])}. Accuracy {pct(r['final']['accuracy'])} vs floor "
+            f"{pct(r['majority_class']['accuracy'])}."
             + (f" {r['test_labels_unseen_in_training']} test label(s) belong to classes absent from training." if r['test_labels_unseen_in_training'] else "")
         )
     md += [
-        f"- **Artist**: not assessed against the target — only {int((train_df['artist'] != 'Unknown').sum())} attributed paintings in training.",
+        "- A meaningful target should be stated as macro F1 (or per-class recall on Rajasthani and Ragamala) "
+        "with an interval, agreed before the next evaluation.",
+        f"- **Artist**: removed from the model — only {int((train_df['artist'] != 'Unknown').sum())} attributed "
+        "paintings in training, so a head could only ever predict \"Unknown\".",
+        "- **School** is Mughal vs Rajasthani only. \"None of them\" (not a Mughal or Rajasthani miniature) comes from "
+        "the miniature gate; see `miniature_gate_report.md`.",
         "",
+    ]
+
+    cv_json = reports / "grouped_cv.json"
+    if cv_json.exists():
+        cv = json.load(open(cv_json, encoding="utf-8"))
+        cv_rows = []
+        for t in TARGETS:
+            r, s = cv["pooled_oof"][t], cv["fold_mean_std"][t]
+            cv_rows.append({
+                "Head": t.capitalize(), "N": r["n"],
+                "Majority macro F1": fmt_ci(r["majority"]["macro_f1"]),
+                "Baseline macro F1": fmt_ci(r["baseline"]["macro_f1"]),
+                "Final macro F1": fmt_ci(r["final"]["macro_f1"]),
+                "Final per-fold mean ± std": f"{s['final']['mean']:.3f} ± {s['final']['std']:.3f}",
+                "Final vs majority": verdict(r["final"]["macro_f1_minus_majority"]),
+                "Final vs baseline": verdict(r["final"]["macro_f1_minus_baseline"]),
+            })
+        md += [
+            "### Grouped cross-validation (train + val)",
+            "",
+            f"The test split is small, so the more reliable estimate is {cv['folds']}-fold cross-validation on "
+            f"{cv['n_paintings']} train + val paintings, holding out whole albums ({cv['n_albums']} groups). "
+            "Scores are on the pooled out-of-fold predictions. Details: [`grouped_cv_report.md`](grouped_cv_report.md).",
+            "",
+            format_markdown_table(pd.DataFrame(cv_rows)),
+            "",
+        ]
+    else:
+        md += ["_Grouped cross-validation not run: `python run_grouped_cv.py`._", ""]
+
+    md += [
         "### Per-class F1",
         "",
         format_markdown_table(pd.DataFrame(per_class_rows)),
@@ -268,29 +344,97 @@ def main():
         "- Most-confident misclassifications: [`error_analysis/misclassified_test_samples.csv`](error_analysis/misclassified_test_samples.csv)",
         "- Thumbnails with gradient attribution maps: [`error_analysis/error_attribution_maps.png`](error_analysis/error_attribution_maps.png)",
         "- Motif detector overlays: see [`motif_detection_report.md`](motif_detection_report.md)",
-        "- Confusion matrices: `multihead_confusion_matrix_{raga,school,period,artist}.png`",
+        "- Confusion matrices: `multihead_confusion_matrix_{raga,school,period}.png`",
         "",
     ]
     vlm_json = reports / "vlm_reasoning_benchmark.json"
     if vlm_json.exists():
         vm = json.load(open(vlm_json, encoding="utf-8"))["metrics"]
+        vlm_rows, vlm_notes = [], []
+        cases_file = reports / "vlm_eval_cases.json"
+        vlm_cases = json.load(open(cases_file, encoding="utf-8")) if cases_file.exists() else {}
+        vlm_by_id = {c["image_id"]: c["vlm_judgment"] for c in vlm_cases.get("cases", [])}
+        for t in ("school", "period", "raga"):
+            h = head_data[t]
+            if not vlm_by_id or not all(i in vlm_by_id for i in h["ids"]):
+                continue
+            raw = []
+            for i in h["ids"]:
+                v = (vlm_by_id[i].get(f"predicted_{t}") or {})
+                raw.append(str(v.get("value")) if isinstance(v, dict) and v.get("value") else "uncertain")
+            raw = np.asarray(raw, dtype=object)
+            abstain = raw == "uncertain"
+            # An abstention falls back to the majority label, so the VLM is scored on every painting
+            # without inventing an extra "uncertain" class
+            v_pred = np.where(abstain, h["majority_label"], raw)
+            vb = bootstrap_metrics(h["y"], {"majority": h["majority"], "final": h["final"], "vlm": v_pred},
+                                   groups=h["groups"], n_boot=args.n_boot, reference="majority")
+            vs_final = bootstrap_metrics(h["y"], {"final": h["final"], "vlm": v_pred}, groups=h["groups"],
+                                         n_boot=args.n_boot, reference="final")["vlm"]["macro_f1_minus_final"]
+            results[t]["vlm"] = {"macro_f1": vb["vlm"]["macro_f1"], "accuracy": vb["vlm"]["accuracy"],
+                                 "abstention_rate": float(abstain.mean()),
+                                 "macro_f1_minus_majority": vb["vlm"]["macro_f1_minus_majority"],
+                                 "macro_f1_minus_final": vs_final}
+            vlm_rows.append({
+                "Head": t.capitalize(), "n": len(h["y"]),
+                "Majority macro F1": fmt_ci(vb["majority"]["macro_f1"]),
+                "Final model macro F1": fmt_ci(vb["final"]["macro_f1"]),
+                "VLM macro F1": fmt_ci(vb["vlm"]["macro_f1"]),
+                "VLM abstained": pct(abstain.mean()),
+                "VLM accuracy": fmt_ci(vb["vlm"]["accuracy"], pct=True),
+                "VLM vs majority": verdict(vb["vlm"]["macro_f1_minus_majority"]),
+                "VLM vs final model": verdict(vs_final),
+            })
         md += [
             "## Phase 9 VLM Judge (held-out test split)",
             "",
-            "| Head | VLM accuracy | Abstention rate | Accuracy when answered |",
-            "| --- | --- | --- | --- |",
-            *[f"| {t.capitalize()} | {pct(vm['answer_accuracy'][t])} | {pct(vm['uncertain_rates'][t])} | {pct(vm.get('selective_accuracy', {}).get(t))} |"
-              for t in ("school", "period", "raga")],
-            "",
-            f"- Classifier/VLM agreement: {pct(vm['classifier_vlm_agreement_rate'])}; routed to expert review: {pct(vm['expert_review_routing_rate'])}.",
-            "- See [`vlm_reasoning_benchmark.md`](vlm_reasoning_benchmark.md) for the model, prompt and scoring details.",
+            f"Model: `{vlm_cases.get('vlm_model', vm.get('vlm_model', 'unknown'))}`; failures/timeouts: "
+            f"{vlm_cases.get('vlm_failures', 'n/a')}. The VLM answers raga, school and period only "
+            "(no artist, no authenticity score). It saw the image and detected motifs, never the file name, "
+            "collection or the classifier's answer.",
             "",
         ]
+        if vlm_rows:
+            md += [
+                "Same test paintings, same album-level bootstrap as above. When the VLM answers \"uncertain\" it is "
+                "scored as the majority label.",
+                "",
+                format_markdown_table(pd.DataFrame(vlm_rows)),
+                "",
+                "Reading this: the VLM is a cross-check and a source of written rationales, not a better classifier. "
+                "Look at what it actually answers (`vlm_eval_cases.json`): whether it names a raga at all, and how often "
+                "it calls Mughal paintings Rajasthani.",
+                "",
+            ]
+            with open(reports / "final_evaluation.json", "w", encoding="utf-8") as f:
+                json.dump(summary, f, indent=2, default=str)
+        md += [
+            f"- Classifier/VLM agreement: {pct(vm['classifier_vlm_agreement_rate'])}; routed to expert review: "
+            f"{pct(vm['expert_review_routing_rate'])}.",
+            "- See [`vlm_reasoning_benchmark.md`](vlm_reasoning_benchmark.md) for the prompt and per-case scoring.",
+            "",
+        ]
+    else:
+        md += [
+            "## Phase 9 VLM Judge",
+            "",
+            "Not run on the current split. The old split-v1 results (which also asked the VLM for an artist and an "
+            "unmeasured \"authenticity score\") are archived in `_split_v1/vlm/` and should not be cited. "
+            "Rerun with `python run_vlm_reasoning.py --hide_classifier`.",
+            "",
+        ]
+    queue_line = (
+        "- Cases where the VLM and classifiers disagree, or confidence < 0.70, are queued in "
+        "[`expert_review/review_queue.jsonl`](expert_review/review_queue.jsonl) with a review card each."
+        if (reports / "expert_review" / "review_queue.jsonl").exists() else
+        "- The review queue (`expert_review/review_queue.jsonl`) is written by Phase 9 for cases where the VLM and "
+        "classifiers disagree or confidence < 0.70; it is empty until Phase 9 is rerun."
+    )
     md += [
         "## 10.3 Human-in-the-Loop Feedback Loop",
-        "- Cases where the VLM and classifiers disagree, or confidence < 0.70, are queued in [`expert_review/review_queue.jsonl`](expert_review/review_queue.jsonl) with a review card each.",
+        queue_line,
         "- Experts record corrections with `python review_feedback.py correct <image_id> --target <head> --value <label> --reviewer <name>`; they are stored in `data/feedback/expert_feedback.jsonl`.",
-        "- Corrections are applied automatically whenever the frozen splits load; `python review_feedback.py retrain` re-runs Phases 3 → 7 → 8 → 10 on the corrected labels.",
+        "- Corrections are applied automatically whenever the frozen splits load; `python review_feedback.py retrain` re-runs Phases 3 → 7 → 8, grouped CV and Phase 10 on the corrected labels.",
     ]
     with open(reports / "final_evaluation_report.md", "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")

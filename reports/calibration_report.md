@@ -6,10 +6,9 @@
 
 | Target Head | Optimal Temp (T) | ECE Before | ECE After (Calibrated) | ECE Improvement | Brier Score Pre | Brier Score Post |
 | --- | --- | --- | --- | --- | --- | --- |
-| Raga | 0.715 | 4.08% | 4.95% | +0.87% | 0.1915 | 0.1964 |
-| School | 1.327 | 7.34% | 4.65% | 2.69% | 0.1864 | 0.1788 |
-| Period | 0.969 | 20.42% | 19.34% | 1.08% | 0.5835 | 0.5824 |
-| Artist | 0.114 | 8.00% | 1.18% | 6.82% | 0.0358 | 0.0235 |
+| Raga | 1.048 | 5.67% | 5.72% | +0.04% | 0.1958 | 0.1946 |
+| School | 1.643 | 11.20% | 8.36% | 2.85% | 0.2075 | 0.1847 |
+| Period | 1.260 | 11.21% | 14.75% | +3.54% | 0.5887 | 0.5825 |
 
 ## Domain & Methodological Insights
 - **Empirical Alignment**: Temperature scaling softens overconfident logits without changing top-1 class rankings (argmax is invariant).

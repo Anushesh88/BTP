@@ -87,7 +87,7 @@ class ExpertReviewQueue:
             "| --- | --- | --- | --- | --- |",
         ]
 
-        targets = ["raga", "school", "period", "artist"]
+        targets = ["raga", "school", "period"]
         for t in targets:
             c_top = clf.get(t, [("None", 0.0)])[0]
             c_str = f"{c_top[0]} ({c_top[1]*100:.1f}%)" if isinstance(c_top, (list, tuple)) else str(c_top)

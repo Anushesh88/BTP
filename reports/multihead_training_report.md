@@ -4,20 +4,19 @@
 
 ## Performance Comparison: Phase 3 Baseline vs. Phase 7 Multi-Head Fused
 
-| Target Head | Phase 3 Baseline Acc | Phase 7 Fused Acc | Accuracy Delta | Phase 7 F1 (Weighted) |
-| --- | --- | --- | --- | --- |
-| Raga | 92.9% | 85.9% | -7.1% | 0.8687 |
-| School | 94.1% | 88.2% | -5.9% | 0.8987 |
-| Period | 60.9% | 63.0% | +2.2% | 0.6229 |
-| Artist | 98.8% | 98.8% | +0.0% | 0.9824 |
+| Target Head | Majority Macro F1 | Phase 3 Baseline Macro F1 | Phase 7 Fused Macro F1 | Majority Acc | Phase 3 Baseline Acc | Phase 7 Fused Acc |
+| --- | --- | --- | --- | --- | --- | --- |
+| Raga | 0.236 | 0.547 | 0.330 | 89.4% | 92.9% | 84.7% |
+| School | 0.475 | 0.837 | 0.742 | 90.6% | 94.1% | 87.1% |
+| Period | 0.133 | 0.369 | 0.344 | 50.0% | 60.9% | 56.5% |
 
-## Progress Toward Target Goal (85% - 90%)
-- **Target Benchmark**: 85.00% – 90.00% across primary heads (*Raga*, *School*, *Period*).
-- **Domain Significance**: Fusing handcrafted color/texture/composition with deep region embeddings enhances fine-grained discrimination over simple frozen linear embeddings.
+## Reading these numbers
+- *Majority* always predicts the most common training label. About 90% of test paintings are Mughal and Non-Ragamala, so accuracy mostly measures the majority class; compare **macro F1 against the majority floor**.
+- One 85-painting test split cannot rank the baseline and the fused model reliably. Confidence intervals and grouped cross-validation are in [`final_evaluation_report.md`](final_evaluation_report.md) and [`grouped_cv_report.md`](grouped_cv_report.md).
+- There is no artist head (too few attributed paintings). The school head decides Mughal vs Rajasthani only; "none of them" comes from the miniature gate in `predict.py`.
 - **Saved Model Checkpoint**: [`models/multihead_fused_classifier.pt`](../models/multihead_fused_classifier.pt)
 
 ## Confusion Matrices (Fused Features)
 - Raga: [`multihead_confusion_matrix_raga.png`](multihead_confusion_matrix_raga.png)
 - School: [`multihead_confusion_matrix_school.png`](multihead_confusion_matrix_school.png)
 - Period: [`multihead_confusion_matrix_period.png`](multihead_confusion_matrix_period.png)
-- Artist: [`multihead_confusion_matrix_artist.png`](multihead_confusion_matrix_artist.png)

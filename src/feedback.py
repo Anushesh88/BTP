@@ -19,7 +19,7 @@ import pandas as pd
 logger = logging.getLogger(__name__)
 
 DEFAULT_FEEDBACK_FILE = Path("data/feedback/expert_feedback.jsonl")
-CORRECTABLE_TARGETS = ("raga", "school", "period", "artist")
+CORRECTABLE_TARGETS = ("raga", "school", "period")
 
 
 class FeedbackStore:

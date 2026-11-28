@@ -154,44 +154,5 @@
       }
     },
     "confusion_matrix_plot": "reports\\confusion_matrix_period.png"
-  },
-  "artist": {
-    "accuracy": 0.9882352941176471,
-    "macro_f1": 0.4970414201183432,
-    "weighted_f1": 0.9823877479986076,
-    "expected_calibration_error": 0.012912925344210388,
-    "classes": [
-      "Bishandas",
-      "Unknown",
-      "Ustad Mansur"
-    ],
-    "classification_report": {
-      "Unknown": {
-        "precision": 0.9882352941176471,
-        "recall": 1.0,
-        "f1-score": 0.9940828402366864,
-        "support": 84.0
-      },
-      "Ustad Mansur": {
-        "precision": 0.0,
-        "recall": 0.0,
-        "f1-score": 0.0,
-        "support": 1.0
-      },
-      "accuracy": 0.9882352941176471,
-      "macro avg": {
-        "precision": 0.49411764705882355,
-        "recall": 0.5,
-        "f1-score": 0.4970414201183432,
-        "support": 85.0
-      },
-      "weighted avg": {
-        "precision": 0.9766089965397924,
-        "recall": 0.9882352941176471,
-        "f1-score": 0.9823877479986076,
-        "support": 85.0
-      }
-    },
-    "confusion_matrix_plot": "reports\\confusion_matrix_artist.png"
   }
 }

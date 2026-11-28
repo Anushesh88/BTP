@@ -175,7 +175,7 @@ def main():
     # 4. Train Multi-Head Classifiers
     logger.info("=== STEP 4: Training Baseline Multi-Head Classifiers ===")
     classifier = BaselineMultiHeadClassifier(
-        targets=["raga", "school", "period", "artist"],
+        targets=["raga", "school", "period"],
         class_weight="balanced",
     )
     classifier.fit(X_train=X_train, df_train=train_df)

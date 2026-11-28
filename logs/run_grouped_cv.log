@@ -1,0 +1,6 @@
+2026-11-21 06:52:19,539 [INFO] Fold 1: raga F1 0.394, school F1 0.586, period F1 0.319
+2026-11-21 06:52:38,240 [INFO] Fold 2: raga F1 0.588, school F1 0.931, period F1 0.305
+2026-11-21 06:52:59,569 [INFO] Fold 3: raga F1 0.684, school F1 0.704, period F1 0.249
+2026-11-21 06:53:21,081 [INFO] Fold 4: raga F1 0.389, school F1 0.739, period F1 0.208
+2026-11-21 06:53:43,769 [INFO] Fold 5: raga F1 0.553, school F1 0.912, period F1 0.008
+2026-11-21 06:57:25,710 [INFO] Grouped CV report: reports\grouped_cv_report.md

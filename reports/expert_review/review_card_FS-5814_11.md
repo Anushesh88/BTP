@@ -1,28 +1,26 @@
 # Expert Review Card: FS-5814_11
-- **Timestamp**: 2026-10-21T12:40:03.088462
+- **Timestamp**: 2026-11-22T07:17:39.338051
 - **Image Path**: `C:\Users\anush\Documents\Academic\Sem 7\BTP\data\raw\images\FS-5814_11.jpg`
 - **Status**: `pending_human_review`
 
 ## Flagged Trigger Reason
 > [!WARNING]
-> Raga conflict: Classifier top-1='Non-Ragamala' (p=0.95) vs VLM='Ragamala (Unspecified)' (conf=0.97)
+> Raga confidence (0.30) below threshold (0.70)
 
 ## Comparison: Classifier vs VLM Judge
 
 | Target | Statistical Vision Classifier Top-1 | Multimodal VLM Prediction | Ground Truth (if available) | Agreement |
 | --- | --- | --- | --- | --- |
-| **Raga** | Non-Ragamala (94.9%) | Ragamala (Unspecified) (97.0%) | Non-Ragamala | DISAGREE |
-| **School** | Mughal (90.4%) | Mughal (100.0%) | Mughal | MATCH |
-| **Period** | Jahangir Period (c. 1605-1627) (38.2%) | Jahangir Period (c. 1605-1627) (98.0%) | None | MATCH |
-| **Artist** | Unknown (100.0%) | Unknown (100.0%) | Unknown | MATCH |
+| **Raga** | Non-Ragamala (99.2%) | uncertain (30.0%) | Non-Ragamala | DISAGREE |
+| **School** | Mughal (98.5%) | Mughal (85.0%) | Mughal | MATCH |
+| **Period** | Akbar Period (c. 1556-1605) (49.1%) | Akbar Period (c. 1556-1605) (70.0%) | None | MATCH |
 
 ## Cited Region Evidence (VLM)
 
-- **upper_sky_monsoon_clouds**: cloudy sky with raindrops falling from the clouds *(Supports: Jahangir Period (c. 1605-1627) stylistic signature)*
-- **architectural_pavilion**: red sandstone structure with marble jalis and Mughal chhatris *(Supports: Mughal School architectural representation)*
+- **crop_2 (horse)**: Horse with rider in elaborate armor, indicative of courtly scenes common to the Mughal style. *(Supports: Mughal School)*
 
 ## Synthesis & Rationale
-The painting depicts a military campaign scene, characteristic of the Mughal School. The presence of turbaned figures and horses aligns with Ragamala iconography. The architectural elements suggest an influence from the Jahangir Period (c. 1605-1627). However, due to limited visual evidence for a specific ragamala composition or artist attribution, the classification remains uncertain.
+The painting exhibits characteristics of the Mughal school, such as three-quarter profile and muted naturalistic color palette. The presence of elephants and detailed architectural pavilions is typical for the Akbar period (c.1556-1605). However, without a clear depiction or inscription related to Ragamala themes, it's uncertain if this painting represents any specific raga.
 
 ---
 ## Human Curator Action

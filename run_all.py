@@ -21,8 +21,10 @@ STAGES = [
     (6, "Phase 6: dual-branch feature profile", ["run_feature_fusion.py", "--max_images", "60"]),
     (7, "Phase 7: multi-head classifier on fused features", ["run_multihead_training.py", "--epochs", "100", "--force_recompute"]),
     (8, "Phase 8: temperature calibration", ["run_calibration.py"]),
+    (8, "Phase 8b: miniature gate (P of 'None of them')", ["run_gate_calibration.py"]),
     (9, "Phase 9: Qwen VLM judge on the held-out test split", ["run_vlm_reasoning.py"]),
-    (10, "Phase 10: final evaluation & error analysis", ["run_evaluation.py"]),
+    (10, "Phase 10a: grouped cross-validation on train+val", ["run_grouped_cv.py"]),
+    (10, "Phase 10b: final evaluation with confidence intervals & error analysis", ["run_evaluation.py"]),
 ]
 
 

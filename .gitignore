@@ -4,3 +4,7 @@ __pycache__/
 
 # CLIP text-encoder weights (338 MB, over GitHub's 100 MB limit); ultralytics re-downloads them automatically
 weights/clip/
+
+# Personal negative images for the miniature gate stay local
+data/negatives/*
+!data/negatives/README.md

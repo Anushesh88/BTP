@@ -71,12 +71,12 @@ class SingleHeadTemperatureScaler(nn.Module):
 
 class MultiHeadTemperatureScaler:
     """
-    Manages separate post-hoc temperature scaling parameters across all 4 classification heads:
-    Raga, School, Period, and Artist.
+    Manages separate post-hoc temperature scaling parameters across the classification heads:
+    Raga, School and Period.
     """
 
     def __init__(self, targets: Optional[List[str]] = None):
-        self.targets = targets or ["raga", "school", "period", "artist"]
+        self.targets = targets or ["raga", "school", "period"]
         self.scalers: Dict[str, SingleHeadTemperatureScaler] = {
             t: SingleHeadTemperatureScaler() for t in self.targets
         }

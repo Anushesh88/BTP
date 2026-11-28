@@ -1,0 +1,51 @@
+{
+  "mean": [
+    0.44544383043104463,
+    1.2642346140889793
+  ],
+  "std": [
+    0.2220285888844963,
+    6.3439180149219006
+  ],
+  "coef": [
+    2.23724065876831,
+    3.5712444450140546
+  ],
+  "intercept": 2.4792982668020134,
+  "features": [
+    "knn_similarity",
+    "clip_logodds"
+  ],
+  "k": 5,
+  "clip_prompts": {
+    "miniature": [
+      "an Indian miniature painting",
+      "a Mughal or Rajput miniature painting"
+    ],
+    "other": [
+      "a photograph",
+      "a photo of an animal",
+      "a photo of a person",
+      "a selfie",
+      "a close-up photo of a person's face",
+      "a group photo of people",
+      "a landscape photograph",
+      "a photo of a building",
+      "a photo of food",
+      "a modern painting",
+      "a European oil painting",
+      "an Indian folk painting such as Madhubani or Warli",
+      "a digital illustration",
+      "a drawing or sketch",
+      "a screenshot or document",
+      "a page of printed text",
+      "a cartoon",
+      "a poster or advertisement",
+      "a microscope or scientific image"
+    ]
+  },
+  "n_positive_train": 393,
+  "n_negative": 162,
+  "heldout_paintings_accepted": 1.0,
+  "heldout_negatives_rejected": 0.9938271604938271
+}

@@ -1,94 +1,47 @@
 """
-Predict raga / school / period / artist for one image.
+Classify one image as Mughal, Rajasthani, or None of them, with probabilities.
 
   python predict.py path/to/image.jpg
-  python predict.py path/to/image.jpg --skip_gate     # force a prediction even for non-miniatures
+  python predict.py path/to/image.jpg --json      # machine-readable output (e.g. for the website)
 
-The image first passes the out-of-distribution gate (src/ood.py). Anything that is not an
-Indian miniature painting is rejected instead of being forced into a Mughal/Rajasthani/Pahari
-label. Accepted images go through the same steps the model was trained with: YOLO-World motif
-detection, dual-branch fused features, the Phase 7 multi-head classifier and Phase 8 calibration.
+P(None of them) = 1 - P(miniature) from the calibrated miniature gate (src/ood.py); the school
+head then splits P(miniature) between Mughal and Rajasthani. The three probabilities sum to 1.
+Period and raga are shown as secondary details only when the verdict is Mughal or Rajasthani.
+See src/predictor.py.
 """
 
 import argparse
+import json
 import logging
-import sys
-from pathlib import Path
+import warnings
 
-import cv2
-import numpy as np
-
-from src.feature_fusion import DualBranchFusionPipeline
-from src.motif_detector import DETECTION_PROMPTS, MultiWindowMotifPipeline, OpenVocabMotifDetector
-from src.ood import MiniatureGate
-from src.preprocessing import PaintingPreprocessor, SlidingWindowGenerator
-import torch
-from src.calibration import MultiHeadTemperatureScaler
-from src.multihead_classifier import MultiHeadTrainer
-
-TARGETS = ["school", "period", "raga", "artist"]
-
-
-def resize_max(img: np.ndarray, max_side: int) -> np.ndarray:
-    h, w = img.shape[:2]
-    s = max_side / max(h, w)
-    return cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA) if s < 1 else img
-
-
-def motif_crops(img_rgb: np.ndarray, max_crops: int = 6):
-    """Phase 5 settings: canvas capped at 1280 px, 640 px windows, confidence 0.15."""
-    canvas = resize_max(img_rgb, 1280)
-    enhanced = PaintingPreprocessor(denoise_method="median").process(canvas)
-    windows = SlidingWindowGenerator(window_size=(640, 640), stride=(320, 320)).extract_windows(enhanced)
-    detector = OpenVocabMotifDetector(custom_classes=DETECTION_PROMPTS, conf_threshold=0.15)
-    dets = MultiWindowMotifPipeline(detector, global_iou_threshold=0.40, min_confidence=0.15).detect_painting_motifs(enhanced, windows)
-    h, w = enhanced.shape[:2]
-    crops, labels = [], []
-    for d in dets:
-        x1, y1, x2, y2 = [int(round(v)) for v in d["box"]]
-        x1, y1, x2, y2 = max(0, x1), max(0, y1), min(w, x2), min(h, y2)
-        if x2 - x1 >= 5 and y2 - y1 >= 5:
-            crops.append(enhanced[y1:y2, x1:x2])
-            labels.append(d["label"])
-    return crops[:max_crops], labels[:max_crops]
+from src.predictor import NONE_LABEL, MiniaturePredictor
 
 
 def main():
-    p = argparse.ArgumentParser(description="Predict a miniature painting's raga, school, period and artist")
+    p = argparse.ArgumentParser(description="Mughal / Rajasthani / None of them, with probabilities")
     p.add_argument("image")
-    p.add_argument("--skip_gate", action="store_true", help="Predict even if the gate rejects the image")
     p.add_argument("--models_dir", default="models")
+    p.add_argument("--json", action="store_true", help="Print the result as JSON")
     args = p.parse_args()
-    logging.disable(logging.INFO)
+    logging.disable(logging.WARNING)
+    warnings.filterwarnings("ignore")
 
-    gate = MiniatureGate().check(args.image)
-    print(f"Gate: similarity to training paintings {gate.knn_similarity:.2f} (needs >= 0.25), "
-          f"CLIP miniature probability {gate.clip_miniature_prob:.2f} (needs >= 0.50)")
-    if not gate.is_miniature:
-        print(f"REJECTED: not recognised as an Indian miniature painting ({gate.reason}).")
-        if not args.skip_gate:
-            sys.exit(2)
-        print("--skip_gate set: predicting anyway; treat the result as meaningless.\n")
+    r = MiniaturePredictor(args.models_dir).predict(args.image)
+    if args.json:
+        print(json.dumps(r, indent=2))
+        return
 
-    preproc = PaintingPreprocessor(denoise_method="none")
-    img = resize_max(preproc.load_and_convert_rgb(args.image), 1024)
-    crops, labels = motif_crops(preproc.load_and_convert_rgb(args.image))
-    fused = DualBranchFusionPipeline(backbone_model_name="vit_b_16").extract_image_features(img, crop_images=crops)
-
-    trainer = MultiHeadTrainer.load_checkpoint(Path(args.models_dir) / "multihead_fused_classifier.pt")
-    with torch.no_grad():
-        logits = trainer.model(torch.tensor(fused[None], dtype=torch.float32).to(trainer.device))
-    temps = Path(args.models_dir) / "temperature_scalers.json"
-    probs = MultiHeadTemperatureScaler.load(temps).scale_probabilities(logits) if temps.exists() else \
-        {t: torch.softmax(l, 1).cpu().numpy() for t, l in logits.items()}
-
-    print(f"Motifs used: {', '.join(labels) or 'none detected'}\n")
-    for t in TARGETS:
-        classes = trainer.label_encoders[t].classes_
-        top = np.argsort(probs[t][0])[::-1][:3]
-        cands = ", ".join(f"{classes[i]} {probs[t][0][i] * 100:.1f}%" for i in top)
-        note = "  (only 4 attributed training paintings: not meaningful)" if t == "artist" else ""
-        print(f"{t.capitalize():7s} {cands}{note}")
+    print(f"\nPrediction: {r['label']}\n")
+    for name, prob in sorted(r["probabilities"].items(), key=lambda kv: -kv[1]):
+        print(f"  {name:13s} {prob * 100:5.1f}%")
+    g = r["gate"]
+    print(f"\nP(miniature) {r['p_miniature']:.3f} — similarity to training paintings {g['knn_similarity']:.2f}, "
+          f"CLIP miniature probability {g['clip_miniature_prob']:.2f} ({g['reason']})")
+    if r["label"] != NONE_LABEL:
+        print("\nDetails (if it is a miniature; weak heads, treat as hints):")
+        for head, cands in r["details"].items():
+            print(f"  {head.capitalize():7s} " + ", ".join(f"{c} {v * 100:.1f}%" for c, v in cands.items()))
 
 
 if __name__ == "__main__":

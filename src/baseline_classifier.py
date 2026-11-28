@@ -18,7 +18,7 @@ from sklearn.preprocessing import LabelEncoder, StandardScaler
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-DEFAULT_TARGETS = ["raga", "school", "period", "artist"]
+DEFAULT_TARGETS = ["raga", "school", "period"]  # artist removed: too few attributed paintings
 
 
 class BaselineMultiHeadClassifier:
